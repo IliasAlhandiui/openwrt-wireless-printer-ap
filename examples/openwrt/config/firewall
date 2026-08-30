@@ -1,0 +1,50 @@
+config defaults
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+
+config zone
+	option name 'lan'
+	option network 'lan'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+
+config zone
+	option name 'wwan'
+	option network 'wwan'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	option masq '1'
+	option mtu_fix '1'
+
+config forwarding
+	option src 'lan'
+	option dest 'wwan'
+
+# Scope access to the printer service to the expected upstream segment.
+config rule
+	option name 'Allow-IPP-from-upstream'
+	option src 'wwan'
+	option src_ip '198.51.100.0/24'
+	option proto 'tcp'
+	option dest_port '631'
+	option target 'ACCEPT'
+
+config redirect
+	option name 'Forward-IPP-to-printer'
+	option src 'wwan'
+	option src_dport '631'
+	option dest 'lan'
+	option dest_ip '192.0.2.218'
+	option dest_port '631'
+	option proto 'tcp'
+	option target 'DNAT'
+
+config rule
+	option name 'Allow-mDNS-from-upstream'
+	option src 'wwan'
+	option proto 'udp'
+	option dest_port '5353'
+	option target 'ACCEPT'

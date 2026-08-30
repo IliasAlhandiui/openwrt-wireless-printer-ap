@@ -1,0 +1,20 @@
+config travelmate 'global'
+	option trm_enabled '1'
+	option trm_captive '1'
+	option trm_proactive '0'
+	option trm_netcheck '0'
+	option trm_autoadd '0'
+	option trm_debug '0'
+	option trm_iface 'wwan'
+	option trm_radio 'radio0'
+	option trm_minquality '25'
+
+config uplink
+	option enabled '1'
+	option device 'radio0'
+	option ssid '<UPSTREAM_WIFI_PRIMARY>'
+
+config uplink
+	option enabled '1'
+	option device 'radio0'
+	option ssid '<UPSTREAM_WIFI_SECONDARY>'

@@ -1,0 +1,36 @@
+# Replace every <...> value before importing. This example uses one radio in
+# concurrent STA + AP mode; verify your hardware/driver supports it.
+
+config wifi-device 'radio0'
+	option type 'mac80211'
+	option band '2g'
+	option channel 'auto'
+	option htmode 'HT20'
+	option disabled '0'
+
+config wifi-iface 'uplink_primary'
+	option device 'radio0'
+	option network 'wwan'
+	option mode 'sta'
+	option ssid '<UPSTREAM_WIFI_PRIMARY>'
+	option encryption 'psk2'
+	option key '<UPSTREAM_WIFI_PRIMARY_PSK>'
+	option disabled '0'
+
+config wifi-iface 'uplink_secondary'
+	option device 'radio0'
+	option network 'wwan'
+	option mode 'sta'
+	option ssid '<UPSTREAM_WIFI_SECONDARY>'
+	option encryption 'psk2'
+	option key '<UPSTREAM_WIFI_SECONDARY_PSK>'
+	option disabled '1'
+
+config wifi-iface 'local_ap'
+	option device 'radio0'
+	option network 'lan'
+	option mode 'ap'
+	option ssid '<LOCAL_GATEWAY_SSID>'
+	option encryption 'psk2'
+	option key '<LOCAL_GATEWAY_PSK>'
+	option disabled '0'

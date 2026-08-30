@@ -1,0 +1,19 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+
+<service-group>
+  <name>Example Network Printer</name>
+  <service>
+    <type>_ipp._tcp</type>
+    <subtype>_universal._sub._ipp._tcp</subtype>
+    <port>631</port>
+    <txt-record>txtvers=1</txt-record>
+    <txt-record>rp=ipp/print</txt-record>
+    <txt-record>qtotal=1</txt-record>
+    <txt-record>ty=Example Printer Model</txt-record>
+    <txt-record>product=(Example Printer Model)</txt-record>
+    <txt-record>pdl=application/pdf,image/urf</txt-record>
+    <txt-record>UUID=&lt;PRINTER_UUID&gt;</txt-record>
+    <txt-record>adminurl=http://198.51.100.138:631/</txt-record>
+  </service>
+</service-group>
