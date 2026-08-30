@@ -1,21 +1,25 @@
 # Lessons learned
 
-## Repurposed hardware can be useful infrastructure
+## Start with the repeated annoyance
 
-A legacy router can solve a real availability problem when its role is narrow: bridge a changing uplink to stable local clients, not become a general-purpose network appliance.
+The project did not start as a router experiment. It started because every print job required the same awkward sequence: someone asked me for help, I unpacked the printer, connected it to my PC, printed the document, and stored the printer again. Making that routine disappear gave the project a clear test: my family should be able to print without involving me.
 
-## Continuity is an interface design problem
+## Give old hardware one clear job
 
-The local AP is the stable interface. Uplink switching stays behind it, so clients do not need to know which upstream Wi-Fi is active. This is the core value of the design, more than automated reconnection alone.
+The old router works well because its role is limited. It connects one printer to the network and serves an access point in a weak-coverage area. I would not load the same device with several unrelated services.
 
-## Discovery and connectivity are different systems
+## Keep the client side stable
 
-AirPrint visibility comes from mDNS/Avahi; printing comes from IPP reachability and firewall/NAT policy. Debugging them separately makes failures legible and avoids unnecessarily broad network permissions.
+The access point solved the coverage problem I noticed while placing the printer. Clients connect to the same local AP while Travelmate handles the upstream connection behind it. They do not need to know which saved network is active.
 
-## Narrow rules are operational documentation
+## Debug discovery and printing separately
 
-A rule that names the printer service, limits the source segment, and exposes one port makes intent auditable. It is easier to test, remove, and explain than a permissive cross-zone forward.
+Avahi makes the printer visible, but IPP and the firewall determine whether a print job reaches it. Testing port 631 before touching the Avahi service file saved time and kept the firewall rules narrow.
 
-## Portfolio takeaway
+## Make firewall intent visible
 
-The project is small but realistic: it combines embedded Linux configuration, network segmentation, service discovery, failure-mode thinking, and safe operational practice.
+A named rule with one source subnet and one port is easy to inspect and test. A general `wwan`-to-`lan` forward would hide why the path exists and expose devices that do not need to be reachable.
+
+## One radio sets the ceiling
+
+STA and AP mode can coexist on one radio, but they still share airtime and channel constraints. The arrangement is useful for recovery and light traffic. A second radio is the better choice when throughput or predictable channel behavior matters.

@@ -17,7 +17,7 @@ for script_path in scripts/*.sh tests/*.sh; do
     sh -n "$script_path"
 done
 
-./scripts/validate-public-snapshot.sh examples/openwrt
+./scripts/validate-public-snapshot.sh examples/openwrt docs README.md
 
 for document in README.md docs/*.md; do
     if ! grep -q '^# ' "$document"; then

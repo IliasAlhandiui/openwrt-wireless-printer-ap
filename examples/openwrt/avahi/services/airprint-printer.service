@@ -14,6 +14,6 @@
     <txt-record>product=(Example Printer Model)</txt-record>
     <txt-record>pdl=application/pdf,image/urf</txt-record>
     <txt-record>UUID=&lt;PRINTER_UUID&gt;</txt-record>
-    <txt-record>adminurl=http://198.51.100.138:631/</txt-record>
+    <txt-record>adminurl=http://&lt;GATEWAY_UPSTREAM_ADDRESS&gt;:631/</txt-record>
   </service>
 </service-group>

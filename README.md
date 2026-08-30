@@ -1,51 +1,55 @@
-# OpenWrt Wi-Fi Failover Gateway
+# OpenWrt Wireless Printer and Access Point
 
-Repurposing a legacy FRITZ!Box-class device as a resilient OpenWrt gateway: it stays connected to an available upstream Wi-Fi network while hosting a local access point, routes a wired printer LAN, and makes IPP/AirPrint discoverable with Avahi and narrowly scoped firewall rules.
+This project started with an annoying family routine. Whenever someone needed to print something, they had to ask me. I would take the printer out of storage, connect it to my PC, print the document, and put everything away again.
 
-This is a portfolio case study and a reusable reference—not a drop-in image. Hardware support, wireless concurrency, interface names, package availability, and firewall behavior vary by OpenWrt release and target.
+An old router gave me a way to stop being the family's print server. I installed OpenWrt, connected the printer over Ethernet, and used Avahi and IPP to make it available over Wi-Fi.
+
+While setting it up, I noticed that the part of the house where the printer would live also had poor Wi-Fi coverage. I expanded the setup into an access point that connects to the home network as a Wi-Fi station. The finished device keeps the printer online and provides a usable connection in that dead zone.
+
+This repository is a worked example, not a firmware image or a configuration bundle to copy blindly. Radio support, interface names, available packages, and firewall behavior vary between OpenWrt releases and devices.
 
 ```mermaid
 flowchart LR
-  Clients[Client devices] -->|Wi-Fi AP| Gateway[OpenWrt gateway]
-  Gateway -->|STA Wi-Fi / Travelmate| UplinkA[Upstream Wi-Fi A]
-  Gateway -->|failover| UplinkB[Upstream Wi-Fi B]
-  Gateway -->|routed LAN| Printer[IPP printer]
+  Clients[Family devices] -->|local Wi-Fi AP| Gateway[OpenWrt router]
+  Gateway -->|STA Wi-Fi / Travelmate| UplinkA[Home Wi-Fi]
+  Gateway -->|optional fallback| UplinkB[Second known network]
+  Gateway -->|Ethernet| Printer[IPP printer]
   Gateway -->|Avahi advertisement| Clients
   Clients -->|IPP :631| Gateway
   Gateway -->|DNAT :631| Printer
 ```
 
-## What it demonstrates
+## What's included
 
-- Concurrent station (STA) and access-point (AP) operation on a constrained legacy device.
-- Travelmate-managed selection between known Wi-Fi uplinks.
-- A separate wired LAN for a printer, rather than exposing the whole LAN upstream.
-- AirPrint/IPP discovery through a local Avahi service definition.
-- IPP DNAT and firewall policy limited to the service and source segment that need access.
-- Small scripts for health checks, configuration backups, and public-snapshot validation.
+- A wired printer that everyone on the network can reach.
+- An Avahi service file for AirPrint discovery.
+- IPP DNAT with access limited by source network and port.
+- A single-radio STA/AP configuration that adds coverage near the printer.
+- Two Travelmate uplink profiles for switching between known Wi-Fi networks.
+- Scripts for health checks, backups, and checking that public examples stay sanitized.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| [`examples/openwrt`](examples/openwrt) | Public-safe UCI and Avahi examples. |
-| [`docs/architecture.md`](docs/architecture.md) | Network boundaries and traffic flows. |
-| [`docs/setup.md`](docs/setup.md) | Adaptation and deployment sequence. |
-| [`docs/troubleshooting.md`](docs/troubleshooting.md) | Focused diagnostic paths. |
-| [`docs/lessons-learned.md`](docs/lessons-learned.md) | Design trade-offs and transferable lessons. |
-| [`scripts`](scripts) | Health check, backup, and safety validation utilities. |
+| [`examples/openwrt`](examples/openwrt) | Sanitized UCI and Avahi examples. |
+| [`docs/architecture.md`](docs/architecture.md) | Zones, interfaces, and traffic paths. |
+| [`docs/setup.md`](docs/setup.md) | A safe order for adapting the configuration. |
+| [`docs/troubleshooting.md`](docs/troubleshooting.md) | Checks for the main failure modes. |
+| [`docs/lessons-learned.md`](docs/lessons-learned.md) | What mattered while building and debugging it. |
+| [`scripts`](scripts) | Health-check, backup, and sanitization scripts. |
 
 ## Start here
 
-1. Read the [architecture](docs/architecture.md) and confirm that your radio supports concurrent STA/AP operation.
-2. Copy the example files to a private working area; replace every `<PLACEHOLDER>` locally.
-3. Install and configure the relevant OpenWrt packages, typically `travelmate`, `avahi-daemon`, and the firewall tooling for your release.
-4. Apply changes incrementally with physical or serial recovery access available.
-5. Run `./scripts/health-check.sh` on the router and keep backups outside version control.
+1. Read the [architecture](docs/architecture.md) and check whether your radio supports STA and AP mode at the same time.
+2. Copy the examples to a private working directory and replace every `<PLACEHOLDER>` there.
+3. Install the packages required by your OpenWrt release. The original setup used Travelmate, Avahi, and OpenWrt's firewall tooling.
+4. Apply one part at a time and keep physical or serial recovery access available.
+5. Run `./scripts/health-check.sh` on the router after each change. Store backups outside the repository.
 
 ## Safety and privacy
 
-The examples deliberately use placeholders and RFC documentation addresses. They contain no source archive, credentials, real SSIDs, device MAC addresses, printer UUIDs, serial numbers, or real private network layout. Run the public-snapshot check before publishing changes:
+The examples use placeholders and IP ranges reserved for documentation. They do not contain the source archive, credentials, real SSIDs, MAC addresses, printer UUIDs, serial numbers, or the original network layout. Check them before publishing changes:
 
 ```sh
 ./scripts/validate-public-snapshot.sh

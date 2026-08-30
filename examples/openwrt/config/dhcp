@@ -14,7 +14,8 @@ config dhcp 'lan'
 	option limit '150'
 	option leasetime '12h'
 
+# Reserved address sits outside the dynamic pool (.100-.249).
 config host
 	option name 'network-printer'
 	option mac '<PRINTER_MAC_ADDRESS>'
-	option ip '192.0.2.218'
+	option ip '192.0.2.18'

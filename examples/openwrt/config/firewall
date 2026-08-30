@@ -23,7 +23,7 @@ config forwarding
 	option src 'lan'
 	option dest 'wwan'
 
-# Scope access to the printer service to the expected upstream segment.
+# Accept IPP only from the intended upstream subnet.
 config rule
 	option name 'Allow-IPP-from-upstream'
 	option src 'wwan'
@@ -37,7 +37,7 @@ config redirect
 	option src 'wwan'
 	option src_dport '631'
 	option dest 'lan'
-	option dest_ip '192.0.2.218'
+	option dest_ip '192.0.2.18'
 	option dest_port '631'
 	option proto 'tcp'
 	option target 'DNAT'

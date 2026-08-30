@@ -13,9 +13,3 @@ secrets/
 .DS_Store
 .idea/
 .vscode/
-
-# Internal planning and assistant scratch files
-docs/superpowers/
-AGENTS.md
-.cursor/
-.github/copilot-instructions.md

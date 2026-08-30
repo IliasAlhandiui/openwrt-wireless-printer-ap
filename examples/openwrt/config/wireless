@@ -1,5 +1,5 @@
-# Replace every <...> value before importing. This example uses one radio in
-# concurrent STA + AP mode; verify your hardware/driver supports it.
+# Replace every <...> value before importing this file. The example uses one
+# radio for STA and AP mode, which is not supported by every radio or driver.
 
 config wifi-device 'radio0'
 	option type 'mac80211'

@@ -1,30 +1,34 @@
 # Architecture
 
-## Intent
+## Overview
 
-The gateway provides continuity when a primary Wi-Fi uplink disappears. It acts as a Wi-Fi station toward an upstream network while serving a separate local AP and wired printer segment. A client only needs to know the local AP; Travelmate handles selection of known upstream networks.
+The router solves two related problems. It gives the Ethernet printer a permanent place on the network, and it provides a local access point in an area with weak Wi-Fi coverage.
+
+The printer connects to the `lan` bridge and receives a fixed address through DHCP. Phones and computers can join the local AP to reach it. The same radio runs in station mode toward the home Wi-Fi network, which provides the upstream connection through `wwan`. Travelmate can select another saved network if more than one uplink is configured.
 
 ## Boundaries
 
-`lan` is the trusted local zone: local AP clients and the wired printer network. `wwan` is an untrusted uplink zone: its input and forwarding policies remain restrictive, while masquerading lets local clients reach the selected upstream. The only upstream-to-local path in the example is TCP IPP on port 631, DNATed to the printer. mDNS traffic is allowed only when the chosen Avahi design needs it.
+`lan` is the trusted zone for AP clients and the wired printer. `wwan` is an untrusted uplink zone. Masquerading lets local clients reach the active uplink, but input and forwarding from `wwan` remain blocked by default.
 
-The sample service advertises an IPP printer. It is not an mDNS reflector configuration; enabling reflection expands the discovery boundary and deserves separate testing and firewall review.
+The example opens one path in the other direction: TCP port 631 from the permitted upstream subnet is DNATed to the printer. It does not allow general forwarding from `wwan` to `lan`.
+
+Avahi publishes a local IPP service for AirPrint discovery. The sample does not enable mDNS reflection. If reflection is needed on a different network layout, test it separately and review the extra firewall exposure.
 
 ## Data flow
 
-1. Travelmate chooses an authenticated upstream profile and brings up `wwan`.
-2. The local AP stays available on `lan`, so client association does not depend on upstream switching.
-3. Local client traffic is forwarded from `lan` to `wwan` and source-NATed.
-4. The printer retains a stable DHCP reservation on `lan`.
-5. Avahi publishes the IPP service. A permitted upstream IPP request reaches the gateway and is DNATed to the printer.
+1. Travelmate selects a configured upstream profile and brings up `wwan`.
+2. The local AP gives nearby clients access to `lan` and the printer.
+3. Client internet traffic passes from `lan` to `wwan` and is source-NATed.
+4. DHCP keeps the printer at a fixed address on `lan`.
+5. Avahi advertises the IPP service so clients can discover the printer. An allowed request to the gateway's IPP port is forwarded to it.
 
 ## Assumptions to validate
 
-- The radio/driver can sustain the desired STA/AP channel and throughput combination.
+- The radio and driver support the required STA/AP combination.
 - The printer actually supports the advertised IPP capabilities.
-- The selected OpenWrt release packages and interface names match the configuration.
-- Upstream policy allows the relevant client-to-gateway traffic.
+- Package names and interface names match the installed OpenWrt release.
+- The upstream network allows clients to reach the gateway's IPP port.
 
 ## Security posture
 
-Treat upstream Wi-Fi as hostile by default. Keep default input and forwarding policies restrictive, allow only the protocol/port/source combination needed, and avoid broad `wwan` to `lan` forwarding. The example address space is documentation-only; choose a non-conflicting private design for a real deployment.
+Treat upstream Wi-Fi as untrusted. Keep the default input and forwarding policies restrictive, then allow the required source network, protocol, and port explicitly. The addresses in this repository are reserved for documentation; a real deployment needs its own non-conflicting private subnets.
